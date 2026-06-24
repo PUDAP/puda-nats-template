@@ -1,0 +1,43 @@
+services:
+  nats1:
+    image: nats:2.12.2
+    container_name: nats1
+    restart: always
+    ports:
+      - "4222:4222"
+      - "6222:6222"
+      - "8222:8222"
+      - "1883:1883"
+    volumes:
+      - nats1:/data
+      - ./nats.conf:/etc/nats/nats.conf:ro
+    environment:
+      - SERVER_NAME=nats1
+      - NATS1_HOST=${HOST_IP}
+      - NATS2_HOST=${NATS2_HOST}
+      - NATS3_HOST=${NATS3_HOST}
+    command: "-c /etc/nats/nats.conf --client_advertise ${HOST_IP}:4222"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "nats",
+          "server",
+          "check",
+          "jetstream",
+          "--server",
+          "localhost:4222",
+        ]
+      start_period: 10s
+
+  nui:
+    image: ghcr.io/nats-nui/nui:latest
+    container_name: nui
+    restart: always
+    ports:
+      - "31311:31311"
+    volumes:
+      - ./db:/db
+
+volumes:
+  nats1:
